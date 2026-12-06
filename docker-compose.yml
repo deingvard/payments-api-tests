@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: payments
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      retries: 20
+
+  core-banking:
+    image: wiremock/wiremock:3.9.2
+    ports: ["8080:8080"]
+    volumes:
+      - ./wiremock/mappings:/home/wiremock/mappings
+
+  api:
+    build: { context: ., dockerfile: service/Dockerfile }
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/payments
+      CORE_URL: http://core-banking:8080
+      CORE_TIMEOUT_SECONDS: "1"
+      ENABLE_TEST_SUPPORT: "true"   # never enable outside a test environment
+    ports: ["8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+      core-banking: { condition: service_started }

@@ -1,0 +1,22 @@
+name: Nightly load test
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build --wait
+      - name: k6 load, 50 virtual users
+        uses: grafana/run-k6-action@v1
+        env:
+          PROFILE: load
+          P95_MS: "600"   # limit for a shared 2-4 vCPU runner, see README "Results"
+        with: { path: load/load.js }

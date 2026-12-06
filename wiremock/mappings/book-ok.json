@@ -1,0 +1,5 @@
+{
+  "priority": 10,
+  "request": { "method": "POST", "urlPath": "/core/book" },
+  "response": { "status": 200, "jsonBody": { "booked": true } }
+}
