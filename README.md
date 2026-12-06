@@ -74,6 +74,7 @@ k6 run -e PROFILE=smoke load/load.js
 ```
 
 Quality gates: `ruff`, `ruff format` and `mypy --strict` run in pre-commit and in CI before the tests.
+CI uploads Allure results and the pact file as build artifacts (`allure serve allure-results` to view).
 
 ## Limits
 

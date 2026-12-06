@@ -35,6 +35,7 @@ jobs:
         run: pytest tests/api -n 4 --alluredir=allure-results
       - name: Contract tests (Pact)
         run: pytest tests/contract -m contract --alluredir=allure-results
+      - uses: grafana/setup-k6-action@v1
       - name: k6 smoke (p95 < 300 ms, errors < 1%)
         uses: grafana/run-k6-action@v1
         env: { PROFILE: smoke }
@@ -48,22 +49,3 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: pact, path: pacts }
-
-  allure-report:
-    needs: tests
-    if: always() && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { name: allure-results, path: allure-results }
-      - uses: simple-elf/allure-report-action@v1.11
-        with:
-          allure_results: allure-results
-          allure_history: allure-history
-      - uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_branch: gh-pages
-          publish_dir: allure-history
